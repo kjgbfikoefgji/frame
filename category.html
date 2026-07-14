@@ -1,0 +1,59 @@
+{% extends "index.html" %}
+
+{% block body %}
+<section class="category-page py-5">
+  <div class="container">
+    <a href="{{ url_for('categories') }}" class="btn btn-link">&larr; Повернутися до категорій</a>
+    <div class="category-hero-modern">
+      <div>
+        <span class="store-label">Жанр / категорія</span>
+        <h1>{{ category }}</h1>
+        <p>{{ showcase.intro }}</p>
+        <div class="game-meta-row">
+          <span class="tag-chip">{{ articles|length }} матеріалів</span>
+          {% if updated_at %}<span class="platform-badge">Оновлено: {{ updated_at }}</span>{% endif %}
+        </div>
+      </div>
+      <img src="{{ category_meta.image }}" alt="{{ category }}">
+    </div>
+
+    {% set sections = [
+      ('Найкраще в категорії', showcase.best),
+      ('Новинки', showcase.newest),
+      ('Для слабкого ПК', showcase.low_pc),
+      ('З кооперативом', showcase.coop),
+      ('З українською мовою / корисні матеріали', showcase.ukrainian)
+    ] %}
+    <div class="genre-section-stack">
+      {% for title, games in sections %}
+      {% if games %}
+      <section class="genre-section">
+        <div class="home-section__heading">
+          <div><span class="home-kicker">{{ category }}</span><h2>{{ title }}</h2></div>
+        </div>
+        <div class="recommendation-row recommendation-row--wide">
+          {% for game in games %}
+          <a class="mini-game-card" href="{{ url_for('game', game_slug=game.game_slug) }}">
+            <img src="{{ game.image }}"
+                 srcset="{{ game.image|replace('capsule_616x353','capsule_231x87') }} 231w, {{ game.image|replace('capsule_616x353','capsule_184x69') }} 184w, {{ game.image }} 616w"
+                 sizes="(max-width: 767px) 30vw, 120px"
+                 alt="{{ game.game_name }}" loading="lazy" decoding="async">
+            <span>{{ game.genre }}</span>
+            <strong>{{ game.game_name }}</strong>
+            <small>{{ recommendation_reason(game) }}</small>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if not articles %}
+    <div class="empty-recipes section-surface rounded-4 p-5 text-center">
+      У цій категорії поки немає матеріалів. Переглянь добірки або повернися до каталогу ігор.
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

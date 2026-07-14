@@ -1,0 +1,149 @@
+{% extends "index.html" %}
+
+{% block title %}Інструменти | FRAME{% endblock %}
+
+{% block body %}
+<section class="tools-page py-5">
+  <div class="container">
+    <div class="tools-hero">
+      <span class="store-label">FRAME TOOLS</span>
+      <h1>Редакційні інструменти для вибору гри.</h1>
+      <p>Match, Check, Watchlist і Weekend Mode: не форма заради форми, а короткі сценарії для рішення “у що грати?”.</p>
+    </div>
+
+    <section class="picker-wizard" id="pickerWizard">
+      <div class="picker-wizard__head">
+        <span class="store-label">Майстер підбору</span>
+        <h2>Отримати рекомендацію за 4 кроки</h2>
+      </div>
+      <div class="wizard-steps">
+        <div class="wizard-step active" data-step="1">
+          <h3>На чому граєш?</h3>
+          <button data-wizard-choice="platform" data-value="PC">PC</button>
+          <button data-wizard-choice="platform" data-value="PS5">PS5</button>
+          <button data-wizard-choice="platform" data-value="Xbox">Xbox</button>
+          <button data-wizard-choice="platform" data-value="Switch">Switch</button>
+        </div>
+        <div class="wizard-step" data-step="2">
+          <h3>Сам чи з друзями?</h3>
+          <button data-wizard-choice="mode" data-value="solo">Сам</button>
+          <button data-wizard-choice="mode" data-value="friends">З друзями</button>
+        </div>
+        <div class="wizard-step" data-step="3">
+          <h3>Який настрій?</h3>
+          <button data-wizard-choice="mood" data-value="сюжетна">Сюжетна</button>
+          <button data-wizard-choice="mood" data-value="спокійна">Спокійна</button>
+          <button data-wizard-choice="mood" data-value="напружена">Напружена</button>
+          <button data-wizard-choice="mood" data-value="для вечора з друзями">Для друзів</button>
+        </div>
+        <div class="wizard-step" data-step="4">
+          <h3>Скільки часу маєш?</h3>
+          <button data-wizard-choice="time" data-value="short">До 2 годин</button>
+          <button data-wizard-choice="time" data-value="medium">Вечір</button>
+          <button data-wizard-choice="time" data-value="long">Довга гра</button>
+        </div>
+      </div>
+      <div class="wizard-result" id="wizardResult">
+        <strong>Обери параметри, і тут з'явиться рекомендація.</strong>
+      </div>
+      <script type="application/json" id="wizardGameData">
+        [
+        {% for game in games[:60] %}
+          {"title": {{ game.game_name|tojson }}, "slug": {{ game.game_slug|tojson }}, "genre": {{ game.genre|tojson }}, "platforms": {{ game.platforms|tojson }}, "summary": {{ game.summary|tojson }}, "moods": {{ mood_tags(game)|tojson }}, "url": {{ url_for('game', game_slug=game.game_slug)|tojson }}}{% if not loop.last %},{% endif %}
+        {% endfor %}
+        ]
+      </script>
+    </section>
+
+    <div class="tools-grid">
+      <article class="tool-panel">
+        <span class="tool-number">01</span>
+        <h2>Порівняння ігор</h2>
+        <p>Обери дві гри й швидко порівняй жанр, рейтинг, платформи та реліз.</p>
+        <div class="tool-form tool-form--two">
+          <select id="compareGameA" class="form-select">
+            {% for game in games %}
+            <option value="{{ game.game_slug }}" data-title="{{ game.game_name }}" data-genre="{{ game.genre }}" data-rating="{{ game.rating }}" data-platforms="{{ game.platforms|join(', ') }}" data-release="{{ game.release or game.date }}">{{ game.game_name }}</option>
+            {% endfor %}
+          </select>
+          <select id="compareGameB" class="form-select">
+            {% for game in games[1:] %}
+            <option value="{{ game.game_slug }}" data-title="{{ game.game_name }}" data-genre="{{ game.genre }}" data-rating="{{ game.rating }}" data-platforms="{{ game.platforms|join(', ') }}" data-release="{{ game.release or game.date }}">{{ game.game_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="compare-table" id="compareTable"></div>
+      </article>
+
+      <article class="tool-panel">
+        <span class="tool-number">02</span>
+        <h2>Чи запуститься гра на моєму ПК?</h2>
+        <p>Введи базові характеристики й отримай швидку оцінку запуску.</p>
+        <div class="tool-form">
+          <input id="pcCpu" class="form-control" placeholder="Процесор: Ryzen 5, i5...">
+          <input id="pcGpu" class="form-control" placeholder="Відеокарта: GTX 1060, RTX 3060...">
+          <input id="pcRam" class="form-control" type="number" min="2" max="128" value="16" placeholder="RAM, GB">
+          <select id="pcOs" class="form-select">
+            <option>Windows 11</option>
+            <option>Windows 10</option>
+            <option>Linux</option>
+          </select>
+          <button type="button" class="btn btn-hero-primary" id="pcCheckButton">Перевірити</button>
+        </div>
+        <div class="tool-result" id="pcCheckResult">Заповни характеристики й натисни перевірку.</div>
+      </article>
+
+      <article class="tool-panel">
+        <span class="tool-number">03</span>
+        <h2>Відстеження ціни</h2>
+        <p>Локальна демо-підказка: задай бажану ціну, а сайт покаже, чи варто чекати знижку. Без реальних сповіщень Steam.</p>
+        <div class="tool-form">
+          <select id="priceGame" class="form-select">
+            {% for game in games[:30] %}
+            <option data-title="{{ game.game_name }}" data-rating="{{ game.rating }}">{{ game.game_name }}</option>
+            {% endfor %}
+          </select>
+          <input id="priceTarget" class="form-control" type="number" min="50" value="400" placeholder="Ціна, грн">
+          <button type="button" class="btn btn-hero-primary" id="priceTrackButton">Стежити</button>
+        </div>
+        <div class="tool-result" id="priceTrackResult">Обери гру та цільову ціну. Це демо-розрахунок без підписки на сповіщення.</div>
+      </article>
+
+      <article class="tool-panel">
+        <span class="tool-number">04</span>
+        <h2>Знайти команду</h2>
+        <p>Демо-підбір: за платформою, мовою і стилем сайт сформує поради для пошуку напарників.</p>
+        <div class="tool-form tool-form--two">
+          <input id="teamGame" class="form-control" placeholder="Гра: Minecraft, CS2...">
+          <select id="teamPlatform" class="form-select"><option>PC</option><option>PS5</option><option>Xbox</option><option>Switch</option></select>
+          <select id="teamLanguage" class="form-select"><option>Українська</option><option>Англійська</option></select>
+          <select id="teamStyle" class="form-select"><option>Спокійно</option><option>Серйозно</option><option>Змагання</option></select>
+          <button type="button" class="btn btn-hero-primary" id="teamFindButton">Знайти команду</button>
+        </div>
+        <div class="tool-result" id="teamFindResult">Після заповнення тут з'явиться коротка рекомендація. Реальна база гравців ще не підключена.</div>
+      </article>
+
+      <article class="tool-panel tool-panel--wide">
+        <span class="tool-number">05</span>
+        <h2>Генератор ігрового плану на тиждень</h2>
+        <p>Обери, скільки часу маєш, і сайт складе простий план без перевантаження.</p>
+        <div class="tool-form tool-form--inline">
+          <select id="weekHours" class="form-select">
+            <option value="4">4 години</option>
+            <option value="6" selected>6 годин</option>
+            <option value="10">10 годин</option>
+          </select>
+          <select id="weekGoal" class="form-select">
+            <option>Пройти гру</option>
+            <option>Спробувати новий жанр</option>
+            <option>Грати з друзями</option>
+            <option>Відкрити досягнення</option>
+          </select>
+          <button type="button" class="btn btn-hero-primary" id="weekPlanButton">Скласти план</button>
+        </div>
+        <div class="weekly-plan" id="weeklyPlan"></div>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

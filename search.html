@@ -1,0 +1,104 @@
+{% extends 'index.html' %}
+
+{% block title %}Пошук | FRAME{% endblock %}
+
+{% block body %}
+<section class="search-page py-5">
+  <div class="container">
+    <div class="search-hero">
+      <div>
+        <span class="store-label">FRAME SEARCH</span>
+        <h1>Знайди гру, гайд або добірку</h1>
+        {% if query %}
+        <p>Знайдено <strong>{{ results|length }}</strong> матеріалів для «{{ query }}».</p>
+        {% else %}
+        <p>Введи назву гри, жанр, платформу або настрій. Наприклад: Minecraft, RPG, кооператив, слабкий ПК.</p>
+        {% endif %}
+      </div>
+      <form action="{{ url_for('search') }}" method="get" role="search">
+        <input class="form-control form-control-lg" type="search" name="q" value="{{ query }}" placeholder="Minecraft, GTA, RPG...">
+        <button class="btn btn-hero-primary" type="submit">Шукати</button>
+      </form>
+    </div>
+
+    <div class="popular-query-row">
+      {% for item in popular_queries %}
+      <a href="{{ url_for('search') }}?q={{ item }}">{{ item }}</a>
+      {% endfor %}
+      <a href="{{ url_for('articles') }}" class="popular-query-row__clear">Очистити всі фільтри</a>
+    </div>
+
+    {% if suggestions %}
+    <section class="search-section">
+      <div class="home-section__heading">
+        <div><span class="home-kicker">ПІДКАЗКИ</span><h2>Схожі ігри</h2></div>
+      </div>
+      <div class="similar-game-grid">
+        {% for game in suggestions %}
+        <a class="mini-game-card" href="{{ url_for('game', game_slug=game.game_slug) }}">
+          <img src="{{ game.image }}"
+               srcset="{{ game.image|replace('capsule_616x353','capsule_231x87') }} 231w, {{ game.image|replace('capsule_616x353','capsule_184x69') }} 184w, {{ game.image }} 616w"
+               sizes="(max-width: 767px) 30vw, 120px"
+               alt="{{ game.game_name }}" loading="lazy" decoding="async">
+          <span>{{ game.genre }}</span>
+          <strong>{{ game.game_name }}</strong>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if section_results %}
+    <section class="search-section">
+      <div class="home-section__heading">
+        <div><span class="home-kicker">ГЛОБАЛЬНИЙ ПОШУК</span><h2>Знайдено в розділах</h2></div>
+      </div>
+      <div class="global-result-grid">
+        {% for section in section_results %}
+        <a href="{{ section.url }}">
+          <strong>{{ section.title }}</strong>
+          <span>{{ section.text }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if query and results %}
+    <section class="search-section">
+      <div class="home-section__heading">
+        <div><span class="home-kicker">МАТЕРІАЛИ</span><h2>Результати</h2></div>
+      </div>
+      <div class="search-results-grid">
+        {% for article in results %}
+        <article class="search-result-card">
+          <a href="{{ url_for('article', slug=article.slug) }}" class="search-result-card__image">
+              <img src="{{ article.image }}"
+                srcset="{{ article.image|replace('capsule_616x353','capsule_231x87') }} 231w, {{ article.image|replace('capsule_616x353','capsule_184x69') }} 184w, {{ article.image }} 616w"
+                sizes="(max-width: 767px) 48vw, 180px"
+                alt="{{ article.title }}" loading="lazy" decoding="async">
+          </a>
+          <div>
+            <span>{{ article.date }} · {{ article.category }}</span>
+            <h3><a href="{{ url_for('article', slug=article.slug) }}">{{ article.title }}</a></h3>
+            <p>{{ article.summary or article.content[:140] }}</p>
+            <a href="{{ url_for('article', slug=article.slug) }}" class="btn btn-sm btn-outline-dark">Читати</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% elif query %}
+    <div class="section-surface p-4 rounded-4">
+      <h2 class="h5 mb-2">Нічого не знайдено</h2>
+      <p class="text-secondary mb-3">Спробуй прибрати частину запиту або почни з популярних напрямків.</p>
+      <div class="popular-query-row mb-0">
+        <a href="{{ url_for('search') }}?q=RPG">RPG</a>
+        <a href="{{ url_for('search') }}?q=кооператив">Кооператив</a>
+        <a href="{{ url_for('collections') }}">Добірки</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

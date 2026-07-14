@@ -1,0 +1,33 @@
+{% extends "index.html" %}
+
+{% block body %}
+<section class="py-5">
+  <div class="container">
+    <div class="section-surface p-4 rounded-4 mb-4">
+      <h1 class="h2 mb-2">Написати GameHub</h1>
+      <p class="text-secondary mb-0">Маєш ідею для огляду, гайда або добірки? Надішли повідомлення.</p>
+    </div>
+    {% if sent %}
+    <div class="alert alert-success">Дякуємо, повідомлення надіслано.</div>
+    {% endif %}
+
+    <form method="post" class="row g-3 glass-card p-4 rounded-4">
+      <div class="col-md-6">
+        <label class="form-label">Ім'я або нікнейм</label>
+        <input class="form-control" name="name" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        <input class="form-control" name="email" type="email">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Повідомлення</label>
+        <textarea class="form-control" name="message" rows="5" required></textarea>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-dark" type="submit">Надіслати</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

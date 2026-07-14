@@ -1,0 +1,48 @@
+{% extends "index.html" %}
+
+{% block body %}
+<section class="release-page py-5">
+  <div class="container">
+    <div class="release-hero">
+      <div>
+        <span class="store-label">Календар GameHub</span>
+        <h1>Майбутні релізи</h1>
+        <p>Орієнтовний календар великих ігор, які варто тримати в полі зору.</p>
+      </div>
+      <div class="release-actions">
+        <button type="button" class="view-toggle active" data-release-view="list">Список</button>
+        <button type="button" class="view-toggle" data-release-view="calendar">Календар</button>
+      </div>
+    </div>
+
+    <div class="release-filter-row" id="releaseFilters">
+      <button type="button" class="platform-filter active" data-release-platform="all">Усі</button>
+      <button type="button" class="platform-filter" data-release-platform="PC">PC</button>
+      <button type="button" class="platform-filter" data-release-platform="PS5">PS5</button>
+      <button type="button" class="platform-filter" data-release-platform="Xbox">Xbox</button>
+      <button type="button" class="platform-filter" data-release-platform="Switch">Switch</button>
+    </div>
+
+    <div class="release-list" id="releaseList">
+      {% for release in releases %}
+      <article class="release-row" data-release-platforms="{{ release.platforms|join('|') }}">
+        <div class="release-date"><strong>{{ release.date[8:10] }}</strong><span>{{ release.date[:7] }}</span></div>
+        <div>
+          <h2>{{ release.title }}</h2>
+          <div class="game-meta-row">
+            <span class="tag-chip">{{ release.genre }}</span>
+            {% for platform in release.platforms %}<span class="platform-badge">{{ platform }}</span>{% endfor %}
+          </div>
+        </div>
+        <div class="release-row__actions">
+          <span class="release-status release-status--{{ release.status }}">{{ status_labels[release.status] }}</span>
+          <button type="button" class="library-button" data-library-id="release-{{ release.title|lower|replace(' ', '-') }}" data-library-title="{{ release.title }}">
+            <span>Нагадати</span>
+          </button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "index.html" %}
+
+{% block body %}
+<div class="live-home frame-motion-home">
+  <div class="frame-page-progress" aria-hidden="true"><span></span></div>
+
+  <div class="frame-motion-field" aria-hidden="true">
+    <span class="frame-motion-field__grid"></span>
+    <span class="frame-motion-field__beam frame-motion-field__beam--one"></span>
+    <span class="frame-motion-field__beam frame-motion-field__beam--two"></span>
+    <span class="frame-motion-field__flare"></span>
+  </div>
+
+  <section class="live-home-hero" id="live-feature" data-motion-section>
+    <div class="container">
+      <header class="live-home-hero__masthead motion-reveal" data-reveal>
+        <div class="live-signal"><i aria-hidden="true"></i><span>FRAME / LIVE</span></div>
+        <p>Ігровий простір, що оновлюється разом зі Steam</p>
+      </header>
+
+      <article class="live-home-hero__panel motion-reveal" data-reveal data-motion-hero>
+        <a class="live-home-hero__media" href="{{ game_of_week.href }}" data-parallax="0.035">
+          <img src="{{ game_of_week.hero_image or game_of_week.image }}" alt="{{ game_of_week.game_name }}" fetchpriority="high">
+          <span class="live-home-hero__rank">#{{ game_of_week.weekly_rank or 1 }} у Steam</span>
+          <span class="live-home-hero__media-label">LIVE EDITORIAL / {{ game_of_week.genre }}</span>
+        </a>
+
+        <div class="live-home-hero__content">
+          <div class="live-home-hero__status">
+            <i aria-hidden="true"></i>
+            <span>Гра тижня · дані Steam</span>
+          </div>
+          <h1 data-mask-title>{{ game_of_week.game_name }}</h1>
+          <p>{{ game_of_week.card_summary or game_of_week.summary }}</p>
+          <div class="live-home-hero__meta">
+            <span>{{ game_of_week.genre }}</span>
+            {% for platform in game_of_week.platforms[:3] %}<span>{{ platform }}</span>{% endfor %}
+          </div>
+          <div class="live-home-hero__actions">
+            <a class="live-action live-action--primary" href="{{ game_of_week.href }}" data-magnetic>Переглянути гру <span>→</span></a>
+            <a class="live-action" href="{{ url_for('games', sort='popular') }}" data-magnetic>Весь рейтинг</a>
+          </div>
+        </div>
+
+        <dl class="live-home-hero__stats">
+          <div>
+            <dt>Зараз у грі</dt>
+            <dd data-live-players="{{ game_of_week.steam_id }}">{{ game_of_week.current_players|player_count }}</dd>
+          </div>
+          <div>
+            <dt>Пік за 24 год</dt>
+            <dd data-live-peak="{{ game_of_week.steam_id }}">{{ game_of_week.peak_24h|player_count }}</dd>
+          </div>
+          <div>
+            <dt>Оновлено</dt>
+            <dd class="live-home-hero__updated" data-live-updated>{{ game_of_week.live_updated_label or live_updated_label }}</dd>
+          </div>
+        </dl>
+
+        <div class="live-home-hero__scan" aria-hidden="true"></div>
+      </article>
+
+      <div class="frame-live-ticker motion-reveal" data-reveal aria-label="Поточні дані Steam">
+        <span><i></i> LIVE DATA</span>
+        <div>
+          <b>{{ game_of_week.game_name }}</b>
+          <em data-live-players="{{ game_of_week.steam_id }}">{{ game_of_week.current_players|player_count }} у грі</em>
+          {% for game in steamdb_trending[:3] %}
+          <b>{{ game.game_name }}</b>
+          <em data-live-players="{{ game.steam_id }}">{{ game.current_players|player_count }} онлайн</em>
+          {% endfor %}
+        </div>
+        <time data-live-updated>{{ live_updated_label }}</time>
+      </div>
+
+      <a class="live-home-scroll-cue" href="#collection" aria-label="Перейти до рейтингу">
+        <span aria-hidden="true"></span>
+        Гортай далі
+      </a>
+    </div>
+  </section>
+
+  <section class="live-trending" id="collection" data-motion-section>
+    <div class="container">
+      <header class="live-trending__header motion-reveal" data-reveal>
+        <div>
+          <span class="live-kicker">STEAM · ОНОВЛЕННЯ ЩОГОДИНИ</span>
+          <h2 data-mask-title>Що грають зараз</h2>
+          <p>Живий рейтинг Steam і поточний онлайн без ручних цифр.</p>
+        </div>
+        <a href="{{ url_for('games', sort='popular') }}" data-magnetic>Відкрити каталог <span>→</span></a>
+      </header>
+
+      <div class="live-trending__grid">
+        {% for game in steamdb_trending %}
+        <a class="live-rank-card{% if loop.first %} live-rank-card--lead{% endif %} motion-reveal" href="{{ game.href }}" data-reveal data-tilt style="--motion-order: {{ loop.index0 }}">
+          <div class="live-rank-card__media">
+            <img src="{{ game.image }}" alt="{{ game.game_name }}" loading="lazy">
+            <span>0{{ game.weekly_rank or loop.index }}</span>
+          </div>
+          <div class="live-rank-card__body">
+            <div class="live-rank-card__topline">
+              <span>{{ game.genre }}</span>
+              <strong data-live-players="{{ game.steam_id }}">{{ game.current_players|player_count }} онлайн</strong>
+            </div>
+            <h3>{{ game.game_name }}</h3>
+            <p>{{ game.card_summary }}</p>
+            <footer>
+              <span>Пік 24 год: <b data-live-peak="{{ game.steam_id }}">{{ game.peak_24h|player_count }}</b></span>
+              <i>Відкрити →</i>
+            </footer>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+      <div class="live-trending__source motion-reveal" data-reveal>
+        <span class="live-source-dot" aria-hidden="true"></span>
+        Офіційний Steam Web API · останній знімок <b data-live-updated>{{ live_updated_label }}</b>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section frame-discovery" id="discovery" data-motion-section>
+    <div class="container">
+      <div class="home-section__heading frame-discovery__heading motion-reveal" data-reveal>
+        <div>
+          <span class="home-kicker">FRAME / DISCOVERY SYSTEM</span>
+          <h2 data-mask-title>Не шукай довго.<br>Обирай точніше.</h2>
+          <p>Короткі редакційні маршрути, зібрані за жанром, темпом і настроєм гри.</p>
+        </div>
+        <a href="{{ url_for('games') }}" data-magnetic>Відкрити індекс <span>→</span></a>
+      </div>
+
+      <div class="frame-discovery__tracks">
+        {% for collection in collections %}
+        <article class="frame-discovery-track frame-discovery-track--{{ collection.accent }} motion-reveal" data-reveal style="--motion-order: {{ loop.index0 }}">
+          <header class="frame-discovery-track__intro">
+            <span class="frame-discovery-track__index">0{{ loop.index }}</span>
+            <div>
+              <h3>{{ collection.title }}</h3>
+              <p>{{ collection.subtitle }}</p>
+            </div>
+            <a href="{{ url_for('games') }}" aria-label="Відкрити ігри з добірки {{ collection.title }}">Дивитися добірку <span>→</span></a>
+          </header>
+          <div class="frame-discovery-track__games">
+            {% for game in collection.games %}
+            <a class="frame-discovery-card{% if loop.first %} frame-discovery-card--lead{% endif %}" href="{{ url_for('game', game_slug=game.game_slug) }}" data-depth-card>
+              <figure>
+                <img src="{{ game.image }}" alt="{{ game.game_name }}" loading="lazy">
+              </figure>
+              <div>
+                <span>{{ game.genre }}</span>
+                <strong>{{ game.game_name }}</strong>
+                <i aria-hidden="true">0{{ loop.index }}</i>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section home-section--assistant" id="frame-assistant" data-motion-section>
+    <div class="container home-helper motion-reveal" data-reveal data-tilt>
+      <div class="home-helper__signal" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <span class="home-kicker">ПЕРСОНАЛЬНИЙ ПОМІЧНИК</span>
+        <h2 data-mask-title>Знайди гру під свій вечір</h2>
+        <p>Обери настрій, платформу або жанр, а FRAME звузить великий каталог до кількох влучних варіантів.</p>
+      </div>
+      <div class="home-helper__actions">
+        <a class="live-action live-action--primary" href="{{ url_for('games') }}" data-magnetic>Підібрати гру <span>→</span></a>
+        <a class="live-action" href="{{ url_for('dashboard') if logged_in else url_for('register') }}" data-magnetic>Моя бібліотека</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

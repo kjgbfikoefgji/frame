@@ -1,0 +1,73 @@
+{% extends "index.html" %}
+
+{% block body %}
+<section class="article-view article-view--readable py-4 py-lg-5">
+  <div class="container article-view__container">
+    <a href="{{ url_for('articles') }}" class="article-view__back">← Матеріали</a>
+    <article class="article-view__article">
+      <img class="article-view__cover" src="{{ article.image }}" alt="{{ article.title }}">
+      <div class="article-view__layout">
+        <aside class="article-toc">
+          <span>Зміст</span>
+          {% for item in article_toc %}
+          <a href="#section-{{ loop.index }}">{{ item }}</a>
+          {% endfor %}
+        </aside>
+        <div class="article-view__body">
+          <div class="article-view__meta">
+            <span>{{ article.date }}</span>
+            <span>{{ read_minutes }} хв читання</span>
+            <span>Автор: редакція GameHub</span>
+            <span>Оновлено: {{ article.date }}</span>
+          </div>
+          <div class="article-view__tags">
+            <span>{{ article.genre }}</span>
+            {% for platform in article.platforms %}<small>{{ platform }}</small>{% endfor %}
+            {% if article.game_name %}<b>{{ article.rating }}/10</b>{% endif %}
+          </div>
+          <h1>{{ article.title }}</h1>
+          <p class="article-view__lead">{{ article.summary }}</p>
+          {% if article.game_name %}
+          <div class="article-view__facts">
+            <div><span>Гра</span><strong>{{ article.game_name }}</strong></div>
+            <div><span>Жанр</span><strong>{{ article.genre }}</strong></div>
+            <div><span>Режим</span><strong>{{ article.mode }}</strong></div>
+          </div>
+          {% endif %}
+          <div class="article-view__content">
+            {% for paragraph in article.content.split('\n\n') %}
+            {% if loop.index <= article_toc|length %}
+            <h2 id="section-{{ loop.index }}">{{ article_toc[loop.index0] }}</h2>
+            {% endif %}
+            <p>{{ paragraph }}</p>
+            {% endfor %}
+          </div>
+          <div class="article-view__actions">
+            <button type="button" class="save-button" data-favorite-id="{{ article.id }}">☆ <span>Зберегти</span></button>
+            {% if article.game_name %}<a href="{{ url_for('game', game_slug=article.game_slug) }}" class="btn btn-dark">Сторінка гри</a>{% endif %}
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+{% if similar %}
+<section class="article-related pb-5">
+  <div class="container article-view__container">
+    <div class="article-related__heading">
+      <span>ЧИТАЙТЕ ТАКОЖ</span>
+      <h2>Схожі матеріали</h2>
+    </div>
+    <div class="article-related__grid">
+      {% for a in similar %}
+      <article>
+        <a href="{{ url_for('article', slug=a.slug) }}"><img src="{{ a.image }}" alt="{{ a.game_name }}" loading="lazy"></a>
+        <div><span>{{ a.genre }} · {{ a.rating }}/10</span><h3><a href="{{ url_for('article', slug=a.slug) }}">{{ a.game_name }}</a></h3></div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

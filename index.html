@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b0d">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('styles', filename='main.css') }}?v=20260714-perf-1">
+  <title>{% block title %}FRAME | Ігровий журнал{% endblock %}</title>
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg blog-navbar">
+    <div class="container">
+      <a class="navbar-brand blog-brand" href="{{ url_for('home') }}" aria-label="FRAME головна">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-word">FRAME</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#frameNav"
+        aria-controls="frameNav" aria-expanded="false" aria-label="Відкрити меню">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="frameNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link blog-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">Головне</a></li>
+          <li class="nav-item"><a class="nav-link blog-link {% if request.endpoint in ['games', 'game'] %}active{% endif %}" href="{{ url_for('games') }}">Ігри</a></li>
+          <li class="nav-item"><a class="nav-link blog-link {% if request.endpoint == 'collections' %}active{% endif %}" href="{{ url_for('collections') }}">Добірки</a></li>
+          <li class="nav-item"><a class="nav-link blog-link {% if request.endpoint in ['articles', 'article_detail', 'article_by_slug'] %}active{% endif %}" href="{{ url_for('articles') }}">Журнал</a></li>
+          <li class="nav-item"><a class="nav-link blog-link {% if request.endpoint == 'releases' %}active{% endif %}" href="{{ url_for('releases') }}">Архів</a></li>
+        </ul>
+        <div class="navbar-utility">
+          <a class="nav-search-link" href="{{ url_for('search') }}" aria-label="Пошук">⌕</a>
+          {% if logged_in %}
+          <a class="nav-profile-link" href="{{ url_for('dashboard') }}">{{ current_user }}</a>
+          <a class="nav-login-link" href="{{ url_for('logout') }}">Вийти <span>→</span></a>
+          {% else %}
+          <a class="nav-login-link" href="{{ url_for('login') }}">Увійти <span>→</span></a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    {% block body %}{% endblock %}
+  </main>
+
+  <footer class="footer footer--rich">
+    <div class="container footer__inner">
+      <a class="footer__brand" href="{{ url_for('home') }}">FRAME</a>
+      <p>Ігровий журнал, каталог і добірки без зайвого шуму.</p>
+      <div>
+        <a href="{{ url_for('games') }}">Ігри</a>
+        <a href="{{ url_for('articles') }}">Журнал</a>
+        <a href="{{ url_for('contact') }}">Контакти</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"></script>
+  <script src="{{ url_for('scripts', filename='main.js') }}?v=20260714-perf-1"></script>
+</body>
+
+</html>

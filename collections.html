@@ -1,0 +1,41 @@
+{% extends "index.html" %}
+
+{% block title %}Добірки | GameHub{% endblock %}
+
+{% block body %}
+<section class="collections-page py-5">
+  <div class="container">
+    <div class="collections-hero">
+      <span class="store-label">Редакційні добірки</span>
+      <h1>Готові відповіді на питання “що пограти?”</h1>
+      <p>Короткі списки з різним настроєм: для ноутбука, після Minecraft, на один вечір або безкоштовний старт.</p>
+    </div>
+
+    <div class="collection-list">
+      {% for collection in collections %}
+      <article class="collection-card" id="{{ collection.slug }}">
+        <div class="collection-card__intro">
+          <span>Добірка {{ loop.index }}</span>
+          <h2>{{ collection.title }}</h2>
+          <p>{{ collection.subtitle }}</p>
+          <a href="{{ url_for('tools') }}" class="btn btn-outline-dark btn-sm">Підібрати схоже</a>
+        </div>
+        <div class="collection-card__games">
+          {% for game in collection.games %}
+          <a class="mini-game-card" href="{{ url_for('game', game_slug=game.game_slug) }}">
+            <img src="{{ game.image }}"
+                 srcset="{{ game.image|replace('capsule_616x353','capsule_231x87') }} 231w, {{ game.image|replace('capsule_616x353','capsule_184x69') }} 184w, {{ game.image }} 616w"
+                 sizes="(max-width: 767px) 30vw, 120px"
+                 alt="{{ game.game_name }}" loading="lazy" decoding="async">
+            <span>{{ game.genre }}</span>
+            <strong>{{ game.game_name }}</strong>
+            <small>{{ recommendation_reason(game) }}</small>
+          </a>
+          {% endfor %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "index.html" %}
+
+{% block body %}
+{% macro games_url(page_number=1, genre=active_genre, price=active_price, platform=active_platform, quality=active_quality, sort=active_sort) -%}
+  {{ url_for('games', page=page_number, genre=genre if genre != 'all' else None, price=price if price != 'all' else None, platform=platform if platform != 'all' else None, quality=quality if quality != 'all' else None, sort=sort if sort != 'popular' else None) }}
+{%- endmacro %}
+
+<section class="game-library game-library--frame py-5">
+  <div class="container">
+    <div class="game-library__header game-library__header--frame">
+      <div class="game-library__title-row">
+        <div class="game-library__mark" aria-hidden="true">&#9638;</div>
+        <div>
+          <span class="store-label">FRAME LIBRARY / {{ total_library_games|default(total_games|default(games|length)) }} ENTRIES</span>
+          <h1>Ігри як архів вражень.</h1>
+          <p>Великий Steam-каталог, розкладений по жанрах, ціні, оцінці й даті виходу без зайвого магазинного шуму.</p>
+        </div>
+      </div>
+      <div class="game-library__header-actions">
+        <a href="{{ url_for('articles') }}" class="home-feature__read">Журнал <span>→</span></a>
+        <a href="{{ url_for('releases') }}" class="home-feature__read">Релізи <span>→</span></a>
+      </div>
+    </div>
+
+    <div class="game-library-toolbar">
+      <div>
+        <span>Ціна</span>
+        {% for option in price_options %}
+        <a class="{% if active_price == option %}active{% endif %}" href="{{ games_url(price=option) }}">
+          {{ price_labels.get(option, option) if price_labels is defined else ('Усі' if option == 'all' else option) }}
+        </a>
+        {% endfor %}
+      </div>
+      <div>
+        <span>Платформа</span>
+        {% for option in platform_options %}
+        <a class="{% if active_platform == option %}active{% endif %}" href="{{ games_url(platform=option) }}">
+          {{ 'Усі' if option == 'all' else option }}
+        </a>
+        {% endfor %}
+      </div>
+      <div>
+        <span>Якість</span>
+        {% for value, label in quality_options %}
+        <a class="{% if active_quality == value %}active{% endif %}" href="{{ games_url(quality=value) }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+      <div>
+        <span>Сортування</span>
+        {% for value, label in sort_options %}
+        <a class="{% if active_sort == value %}active{% endif %}" href="{{ games_url(sort=value) }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="frame-library-layout">
+      <aside class="library-filter-rail">
+        <span>FILTER RAIL</span>
+        <h2>Звузити архів</h2>
+        <div class="game-library__filters" id="gameLibraryFilters">
+          <a class="recipe-filter {% if active_genre == 'all' %}active{% endif %}" data-game-filter="all" href="{{ games_url(genre='all') }}">
+            <span>Усі записи</span>
+            <small>{{ filter_total|default(total_games|default(games|length)) }}</small>
+          </a>
+          {% for genre in genres %}
+          <a class="recipe-filter {% if active_genre == genre %}active{% endif %}" data-game-filter="{{ genre }}" href="{{ games_url(genre=genre) }}">
+            <span>{{ genre }}</span>
+            <small>{{ genre_counts.get(genre, 0) if genre_counts is defined else '' }}</small>
+          </a>
+          {% endfor %}
+        </div>
+        <div class="game-library__view">
+          <button type="button" class="view-toggle active" data-game-view="grid">Плитка</button>
+          <button type="button" class="view-toggle" data-game-view="list">Список</button>
+        </div>
+      </aside>
+
+      <main class="library-results">
+        <div class="active-filter-chips" id="gameActiveFilters">
+          {% if active_genre != 'all' %}<span>{{ active_genre }}</span>{% endif %}
+          {% if active_price != 'all' %}<span>{{ active_price }}</span>{% endif %}
+          {% if active_platform != 'all' %}<span>{{ active_platform }}</span>{% endif %}
+          {% if active_quality != 'all' %}<span>{{ quality_labels.get(active_quality, active_quality) }}</span>{% endif %}
+          {% if active_sort != 'popular' %}<span>{{ sort_labels.get(active_sort, active_sort) }}</span>{% endif %}
+          <span class="active-filter-chips__count">{{ total_games }} знайдено</span>
+        </div>
+
+        <div class="game-library__grid" id="gameLibraryGrid">
+          {% for game in games %}
+          {% set release_date = game.release_label or game.display_release or game.release or game.date %}
+          <article class="library-game-card library-game-card--modern library-game-card--frame" data-game-genre="{{ game.genre }}">
+            <a href="{{ url_for('game', game_slug=game.game_slug) }}" class="library-game-card__image">
+                  <img src="{{ game.image }}"
+                    srcset="{{ game.image|replace('capsule_616x353','capsule_231x87') }} 231w, {{ game.image|replace('capsule_616x353','capsule_184x69') }} 184w, {{ game.image }} 616w"
+                    sizes="(max-width: 767px) 48vw, 220px"
+                    alt="{{ game.game_name }}" loading="lazy" decoding="async" data-steam-id="{{ game.steam_id or '' }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='games/game-cover-fallback.svg') }}';">
+              <span class="library-card-hover">Переглянути запис →</span>
+            </a>
+            <div class="quick-actions" aria-label="Швидкі дії для {{ game.game_name }}">
+              <button type="button" title="У колекцію" aria-label="Додати до колекції" data-library-status-action="favorite" data-library-id="{{ game.game_slug }}" data-library-title="{{ game.game_name }}">&#9825;</button>
+              <button type="button" title="Хочу зіграти" aria-label="Хочу зіграти" data-library-status-action="want" data-library-id="{{ game.game_slug }}" data-library-title="{{ game.game_name }}">+</button>
+              <a title="Запис FRAME" aria-label="Відкрити запис FRAME" href="{{ url_for('game', game_slug=game.game_slug) }}">i</a>
+            </div>
+            <div class="library-game-card__body">
+              <div class="library-game-card__top">
+                <span>{{ "%02d"|format(loop.index + ((page - 1) * per_page)) }} / {{ game.genre }}</span>
+                <strong>{{ game.rating_label or '—' }}</strong>
+              </div>
+              <div class="library-game-card__quality">
+                <span class="data-quality-badge data-quality-badge--{{ game.data_quality_tone or 'raw' }}" title="{{ game.data_quality_hint or '' }}">{{ game.data_quality_label or 'Дані уточнюються' }}</span>
+              </div>
+              <h2><a href="{{ url_for('game', game_slug=game.game_slug) }}">{{ game.game_name }}</a></h2>
+              <p>{{ game.summary }}</p>
+              <div class="library-game-card__release">{{ release_date }}</div>
+              <div class="game-meta-row">
+                {% for platform in game.platforms[:4] %}
+                <span class="platform-badge">{{ platform }}</span>
+                {% endfor %}
+                {% if game.price_label %}<span class="platform-badge">{{ game.price_label }}</span>{% endif %}
+              </div>
+              <button type="button" class="library-button" data-library-id="{{ game.game_slug }}" data-library-title="{{ game.game_name }}">
+                <span>До колекції</span>
+              </button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+
+        {% if not games %}
+        <div class="empty-recipes section-surface rounded-4 p-4 text-center">
+          Нічого не знайдено за цими фільтрами. Спробуй змінити жанр, ціну або сортування.
+        </div>
+        {% endif %}
+
+        {% if total_pages is defined and total_pages > 1 %}
+        <nav class="library-pagination" aria-label="Steam library pages">
+          {% if page > 1 %}
+          <a href="{{ games_url(page_number=page-1) }}">← Назад</a>
+          {% else %}
+          <span>← Назад</span>
+          {% endif %}
+          <strong>{{ page }} / {{ total_pages }}</strong>
+          {% if page < total_pages %}
+          <a href="{{ games_url(page_number=page+1) }}">Далі →</a>
+          {% else %}
+          <span>Далі →</span>
+          {% endif %}
+        </nav>
+        {% endif %}
+      </main>
+    </div>
+  </div>
+</section>
+{% endblock %}

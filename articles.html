@@ -1,0 +1,152 @@
+{% extends "index.html" %}
+
+{% block body %}
+<section class="catalog-hero py-5">
+  <div class="container">
+    <span class="store-label">FRAME INDEX</span>
+    <h1>Знайди гру або матеріал</h1>
+    <p>Реальні ігри, практичні гайди, рейтинги та добірки в одному каталозі.</p>
+    <div class="catalog-search-wrap">
+      <input id="recipeSearch" class="form-control form-control-lg" type="search" autocomplete="off" placeholder="Пошук: Minecraft, RPG, кооператив, слабкий ПК...">
+      <div class="search-suggestions d-none" id="searchSuggestions"></div>
+    </div>
+  </div>
+</section>
+
+<section class="pb-5">
+  <div class="container">
+    <div class="catalog-toolbar catalog-toolbar--compact">
+      <div class="catalog-toolbar__group">
+        <div class="toolbar-row">
+          <span class="toolbar-label">Жанр</span>
+          <button type="button" class="filter-more-button" data-filter-panel-toggle>Усі фільтри</button>
+        </div>
+        <div class="filter-pills filter-pills--compact" id="genreFilters">
+          <button type="button" class="recipe-filter active" data-filter="all">Усі</button>
+          {% for genre in visible_genres %}
+          <button type="button" class="recipe-filter" data-filter="{{ genre }}">{{ genre }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="advanced-filter-panel" id="advancedFilterPanel" hidden>
+        <div>
+          <span class="toolbar-label">Більше жанрів</span>
+          <div class="filter-pills">
+            {% for genre in more_genres %}
+            <button type="button" class="recipe-filter" data-filter="{{ genre }}">{{ genre }}</button>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <span class="toolbar-label">Платформа</span>
+          <div class="filter-pills" id="platformFilters">
+            <button type="button" class="platform-filter active" data-platform="all">Усі</button>
+            {% for platform in platforms %}
+            <button type="button" class="platform-filter" data-platform="{{ platform }}">{{ platform }}</button>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="advanced-filter-panel__selects">
+          <label>Рік
+            <select id="yearFilter" class="form-select form-select-sm">
+              <option value="all">Усі роки</option>
+              {% for year in years %}<option value="{{ year }}">{{ year }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Рейтинг
+            <select id="ratingFilter" class="form-select form-select-sm">
+              <option value="all">Будь-який</option>
+              <option value="9">9+</option>
+              <option value="8">8+</option>
+              <option value="7">7+</option>
+            </select>
+          </label>
+          <label>Режим
+            <select id="modeFilter" class="form-select form-select-sm">
+              <option value="all">Будь-який</option>
+              <option value="solo">Одиночна гра</option>
+              <option value="multi">Мультиплеєр / кооператив</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar__actions">
+        <select id="recipeSort" class="form-select" aria-label="Сортування">
+          <option value="newest">Нові спочатку</option>
+          <option value="rating">Найвищий рейтинг</option>
+          <option value="title">За назвою</option>
+        </select>
+        <button type="button" class="view-toggle active" data-view="grid" aria-label="Вигляд сіткою">▦</button>
+        <button type="button" class="view-toggle" data-view="list" aria-label="Вигляд списком">☰</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="favoritesOnly">Мій список</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="clearCatalogFilters">Очистити фільтри</button>
+      </div>
+    </div>
+
+    <div class="active-filter-chips" id="activeFilterChips"></div>
+    <p class="recipe-count my-3" id="recipeCount"></p>
+
+    <div class="catalog-grid" id="recipeGrid">
+      {% for a in articles %}
+      {% set release_date = a.release or a.date %}
+      <div class="recipe-item" data-id="{{ a.id }}" data-library-id="{{ a.game_slug or a.id }}" data-title="{{ a.title|lower }} {{ a.game_name|default('', true)|lower }} {{ a.genre|default('', true)|lower }}" data-genre="{{ a.genre }}" data-platforms="{{ a.platforms|join('|') }}" data-date="{{ a.date }}" data-release="{{ release_date }}" data-year="{{ release_date[:4] }}" data-rating="{{ a.rating }}" data-mode="{{ a.mode|default('', true)|lower }}">
+        <article class="game-card game-card--modern">
+          <a href="{{ url_for('article', slug=a.slug) }}" class="game-card__image">
+            <img src="{{ a.image }}" alt="{{ a.title }}" loading="lazy">
+          </a>
+          <div class="game-card__body">
+            <div class="game-card__topline">
+              <span>{{ a.genre }}</span>
+              {% if a.game_name %}
+              <span class="score-badge score-badge--small">{{ a.rating }}</span>
+              {% endif %}
+            </div>
+            <h2>
+              {% if a.game_name %}
+              <a href="{{ url_for('game', game_slug=a.game_slug) }}">{{ a.game_name }}</a>
+              {% else %}
+              {{ a.title }}
+              {% endif %}
+            </h2>
+            <p class="game-card__article">{{ a.summary or a.title }}</p>
+            <div class="game-card__date">Реліз: {{ release_date }}</div>
+            <div class="game-meta-row mb-3">
+              {% for platform in a.platforms[:4] %}
+              <span class="platform-badge">{{ platform }}</span>
+              {% endfor %}
+            </div>
+            <div class="game-card__footer">
+              <a href="{{ url_for('article', slug=a.slug) }}" class="btn btn-outline-dark btn-sm">Детальніше</a>
+              <button type="button" class="library-button" data-library-id="{{ a.game_slug or a.id }}" data-library-title="{{ a.game_name or a.title }}">
+                <span>У список</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="empty-recipes section-surface rounded-4 p-4 text-center d-none" id="emptyRecipes">
+      Нічого не знайдено. Спробуй інший жанр, платформу або очисти фільтри.
+    </div>
+    {% if total_pages is defined and total_pages > 1 %}
+    <nav class="library-pagination mt-5" aria-label="Сторінки журналу">
+      {% if page > 1 %}
+      <a href="{{ url_for('articles', page=page-1, type=active_type if active_type else None, q=active_query if active_query else None) }}">← Назад</a>
+      {% else %}
+      <span>← Назад</span>
+      {% endif %}
+      <strong>{{ page }} / {{ total_pages }}</strong>
+      {% if page < total_pages %}
+      <a href="{{ url_for('articles', page=page+1, type=active_type if active_type else None, q=active_query if active_query else None) }}">Далі →</a>
+      {% else %}
+      <span>Далі →</span>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

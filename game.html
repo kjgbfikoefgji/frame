@@ -1,0 +1,172 @@
+{% extends "index.html" %}
+
+{% block body %}
+<main class="live-game-page">
+  <section class="live-game-hero">
+    <div class="container">
+      <a class="live-game-back" href="{{ url_for('games') }}">← До каталогу</a>
+      <article class="live-game-hero__panel">
+        <div class="live-game-hero__media">
+          <img src="{{ game.hero_image or game.image }}" alt="{{ game.game_name }}" fetchpriority="high">
+        </div>
+        <div class="live-game-hero__shade"></div>
+        <div class="live-game-hero__content">
+          <div class="live-game-eyebrow">
+            {% if game.current_players %}<i aria-hidden="true"></i><span>Статистика наживо</span>{% else %}<span>Сторінка гри</span>{% endif %}
+          </div>
+          <h1>{{ game.game_name }}</h1>
+          <p>{{ game.summary }}</p>
+          <div class="live-game-chips">
+            <span>{{ game.genre }}</span>
+            {% for platform in game.platforms[:4] %}<span>{{ platform }}</span>{% endfor %}
+            {% if game.price_label %}<span>{{ game.price_label }}</span>{% endif %}
+          </div>
+          <div class="live-game-actions">
+            <button type="button" class="live-action live-action--primary library-button" data-library-id="{{ game.game_slug }}" data-library-title="{{ game.game_name }}"><span>Додати до списку</span></button>
+            {% if game.steam_id %}<a class="live-action" href="https://store.steampowered.com/app/{{ game.steam_id }}/" target="_blank" rel="noopener">Відкрити в Steam ↗</a>{% endif %}
+          </div>
+        </div>
+      </article>
+
+      <dl class="live-game-stats">
+        <div>
+          <dt>Зараз у грі</dt>
+          <dd data-live-players="{{ game.steam_id }}">{% if game.current_players %}{{ game.current_players|player_count }}{% else %}—{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Пік за 24 год</dt>
+          <dd data-live-peak="{{ game.steam_id }}">{% if game.peak_24h %}{{ game.peak_24h|player_count }}{% else %}—{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Дата релізу</dt>
+          <dd>{{ game.display_release or game.release or 'Уточнюється' }}</dd>
+        </div>
+        <div>
+          <dt>Оцінка</dt>
+          <dd>{{ game.metacritic_score or game.rating_label or '—' }}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <nav class="live-game-nav" aria-label="Розділи сторінки гри">
+    <div class="container">
+      <a href="#overview">Огляд</a>
+      {% if game.screenshots %}<a href="#screenshots">Скріншоти</a>{% endif %}
+      {% if game.trailer_url %}<a href="#trailer">Трейлер</a>{% endif %}
+      <a href="#requirements">Вимоги</a>
+      {% if articles %}<a href="#articles">Матеріали</a>{% endif %}
+      <a href="#similar">Схожі ігри</a>
+    </div>
+  </nav>
+
+  <section class="live-game-content">
+    <div class="container live-game-layout">
+      <div class="live-game-main">
+        <article class="live-game-section" id="overview">
+          <span class="live-kicker">КОРОТКО ПРО ГРУ</span>
+          <h2>Чи варто грати в {{ game.game_name }}?</h2>
+          <p class="live-game-lead">{{ game.summary }}</p>
+          <div class="live-game-reasons">
+            {% for reason in fit_reasons %}
+            <div><span>✓</span><p>{{ reason }}</p></div>
+            {% endfor %}
+          </div>
+        </article>
+
+        {% if game.screenshots %}
+        <section class="live-game-section" id="screenshots">
+          <header class="live-game-section__head">
+            <div><span class="live-kicker">ОФІЦІЙНІ МАТЕРІАЛИ</span><h2>Скріншоти</h2></div>
+            <span>{{ game.screenshots|length }} кадрів</span>
+          </header>
+          <div class="live-game-gallery">
+            {% for screenshot in game.screenshots[:6] %}
+            <a href="{{ screenshot }}" target="_blank" rel="noopener"><img src="{{ screenshot }}" alt="{{ game.game_name }} — скріншот {{ loop.index }}" loading="lazy"></a>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        {% if game.trailer_url %}
+        <section class="live-game-section" id="trailer">
+          <span class="live-kicker">ОФІЦІЙНИЙ ТРЕЙЛЕР</span>
+          <h2>Подивитися перед запуском</h2>
+          <video class="live-game-trailer" controls preload="metadata" poster="{{ game.image }}">
+            <source src="{{ game.trailer_url }}" type="video/mp4">
+          </video>
+        </section>
+        {% endif %}
+
+        <section class="live-game-section" id="requirements">
+          <span class="live-kicker">СИСТЕМНІ ВИМОГИ</span>
+          <h2>Що потрібно для запуску</h2>
+          {% if game.requirements_pc %}
+          <div class="live-game-requirements">{{ game.requirements_pc }}</div>
+          {% else %}
+          <p class="live-game-muted">Steam не надав системні вимоги для цієї гри. Ми не підставляємо вигадані характеристики.</p>
+          {% endif %}
+        </section>
+
+        {% set real_articles = articles|selectattr('title')|list %}
+        {% if real_articles %}
+        <section class="live-game-section" id="articles">
+          <header class="live-game-section__head">
+            <div><span class="live-kicker">ЖУРНАЛ FRAME</span><h2>Матеріали про гру</h2></div>
+          </header>
+          <div class="live-game-articles">
+            {% for article in real_articles %}
+            <a href="{{ url_for('article', slug=article.slug) }}">
+              <img src="{{ article.image }}" alt="{{ article.title }}" loading="lazy">
+              <div><span>{{ article.date }} · {{ article.category }}</span><h3>{{ article.title }}</h3><b>Читати →</b></div>
+            </a>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+      </div>
+
+      <aside class="live-game-sidebar">
+        <section>
+          <span class="live-kicker">КАРТКА ГРИ</span>
+          <h2>{{ game.game_name }}</h2>
+          <dl class="live-game-facts">
+            <div><dt>Жанр</dt><dd>{{ game.genre }}</dd></div>
+            <div><dt>Режим</dt><dd>{{ game.mode }}</dd></div>
+            <div><dt>Платформи</dt><dd>{{ game.platforms|join(', ') }}</dd></div>
+            <div><dt>Ціна</dt><dd>{{ game.price_label or 'Не вказана' }}</dd></div>
+            {% if game.developers %}<div><dt>Розробник</dt><dd>{{ game.developers|join(', ') }}</dd></div>{% endif %}
+            {% if game.publishers %}<div><dt>Видавець</dt><dd>{{ game.publishers|join(', ') }}</dd></div>{% endif %}
+          </dl>
+        </section>
+        <section class="live-game-update">
+          <div><i aria-hidden="true"></i><strong>Автоматичне оновлення</strong></div>
+          <p>Онлайн оновлюється щогодини, дані магазину — раз на тиждень або під час відкриття сторінки.</p>
+          <small>Джерело: офіційний Steam Web API</small>
+          <time data-live-updated>{{ game.live_updated_label or 'Очікуємо перший знімок' }}</time>
+        </section>
+        {% if game.steam_id %}
+        <a class="live-game-store-link" href="https://store.steampowered.com/app/{{ game.steam_id }}/" target="_blank" rel="noopener">Офіційна сторінка Steam <span>↗</span></a>
+        {% endif %}
+      </aside>
+    </div>
+  </section>
+
+  {% if similar %}
+  <section class="live-game-similar" id="similar">
+    <div class="container">
+      <header class="live-game-section__head"><div><span class="live-kicker">ДАЛІ ЗА НАСТРОЄМ</span><h2>Схожі ігри</h2></div></header>
+      <div class="live-game-similar__grid">
+        {% for item in similar[:4] %}
+        <a href="{{ url_for('game', game_slug=item.game_slug) }}">
+          <img src="{{ item.image }}" alt="{{ item.game_name }}" loading="lazy">
+          <span>{{ item.genre }}</span>
+          <strong>{{ item.game_name }}</strong>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

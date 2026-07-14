@@ -1,0 +1,17 @@
+{% extends "index.html" %}
+
+{% block body %}
+<main class="minecraft-clean">
+  <section class="minecraft-clean__hero" style="--minecraft-cover: url('{{ game.image }}')">
+    <div class="container minecraft-container"><div class="minecraft-clean__hero-copy"><a href="{{ url_for('games') }}" class="minecraft-clean__back">← Усі ігри</a><span>GAMEHUB / GAME PAGE</span><h1>Minecraft</h1><p>{{ game.summary }}</p><div class="game-meta-row"><strong>{{ game.rating }}/10</strong><em>{{ game.genre }}</em>{% for platform in game.platforms %}<small>{{ platform }}</small>{% endfor %}</div><div class="d-flex flex-wrap gap-2 mt-4"><a class="minecraft-clean__button" href="{{ url_for('article', slug=game.slug) }}">Читати гайд</a><a class="minecraft-clean__button minecraft-clean__button--quiet" href="#minecraft-modes">Режими гри</a></div></div></div>
+  </section>
+
+  <section class="minecraft-clean__overview"><div class="container minecraft-container"><div class="minecraft-clean__heading"><span>ОГЛЯД</span><h2>Свій темп, свій світ</h2><p>Minecraft залишається цікавою завдяки свободі. Тут немає одного правильного маршруту: можна досліджувати, будувати, автоматизувати ферми або просто грати з друзями.</p></div><div class="minecraft-clean__facts"><div><b>Виживання</b><span>Ресурси, дослідження та перша ніч.</span></div><div><b>Творчість</b><span>Будуй без обмежень і експериментуй.</span></div><div><b>Спільна гра</b><span>Сервери, пригоди та власні правила.</span></div></div></div></section>
+
+  <section class="minecraft-clean__modes" id="minecraft-modes"><div class="container minecraft-container"><div class="minecraft-clean__heading"><span>РЕЖИМИ</span><h2>Як хочеш грати?</h2></div><div class="minecraft-clean__mode-list"><article><span>01</span><div><h3>Виживання</h3><p>Почни з дерева, знайди укриття, збери ресурси й поступово розвивай свій світ.</p></div></article><article><span>02</span><div><h3>Творчий режим</h3><p>Усі блоки одразу доступні: зосередься на будівництві та великих проєктах.</p></div></article><article><span>03</span><div><h3>Пригоди з друзями</h3><p>Створіть спільний сервер, поділіть ролі й будуйте щось, що одному було б не під силу.</p></div></article></div></div></section>
+
+  <section class="minecraft-clean__start"><div class="container minecraft-container"><div class="minecraft-clean__start-card"><div><span>ПЕРШИЙ ЗАПУСК</span><h2>Простий старт без поспіху</h2><p>Збери дерево, створи інструменти, знайди їжу й постав ліжко до настання ночі. Цього достатньо, щоб перший світ не перетворився на стрес.</p></div><ol><li>Дерево та верстак</li><li>Їжа й укриття</li><li>Ліжко до ночі</li><li>Печери, коли будеш готовий</li></ol><a class="minecraft-clean__button" href="{{ url_for('article', slug=game.slug) }}">Відкрити повний гайд</a></div></div></section>
+
+  <section class="minecraft-clean__footer"><div class="container minecraft-container"><div><span>ДОСТУПНО НА</span><div class="game-meta-row">{% for platform in game.platforms %}<small>{{ platform }}</small>{% endfor %}</div></div><a href="{{ url_for('articles') }}">Повернутися до матеріалів →</a></div></section>
+</main>
+{% endblock %}

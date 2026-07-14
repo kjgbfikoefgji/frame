@@ -1,0 +1,47 @@
+{% extends "index.html" %}
+
+{% block body %}
+<section class="py-5">
+  <div class="container">
+    <div class="mb-4 bg-soft p-4 p-md-5 shadow-sm rounded-4">
+      <span class="section-eyebrow">Навігація</span>
+      <h1 class="h2 mb-2">Категорії GameHub</h1>
+      <p class="text-secondary mb-0">Обери напрям: огляди, гайди, кіберспорт, інді або залізо для комфортної гри. Окремо є категорія <strong>Інді ігри</strong> для коротких авторських проєктів.</p>
+      <div class="category-note">
+        <span>Огляди для вибору гри</span>
+        <span>Гайди для швидкого старту</span>
+        <span>Інді-ігри для вечора</span>
+      </div>
+      <div class="category-search-panel mt-4">
+        <input id="categorySearch" class="form-control" type="search" placeholder="Шукати категорію: RPG, інді, VR, ретро...">
+        <span id="categoryCount" class="category-count"></span>
+      </div>
+    </div>
+
+    <div class="row g-4" id="categoryGrid">
+      {% for cat in categories %}
+      <div class="col-md-6 col-lg-4 category-item" data-category-name="{{ cat.name|lower }}" data-category-desc="{{ cat.desc|lower }}">
+        <article class="card h-100 border-0 shadow-sm glass-card overflow-hidden category-card" data-aos="fade-up"
+          data-aos-delay="{{ loop.index0 * 80 }}">
+          <img src="{{ cat.image }}"
+            srcset="{{ cat.image|replace('capsule_616x353','capsule_231x87') }} 231w, {{ cat.image|replace('capsule_616x353','capsule_184x69') }} 184w, {{ cat.image }} 616w"
+            sizes="(max-width: 767px) 100vw, 360px"
+            class="card-img-top" alt="{{ cat.name }}" loading="lazy">
+          <div class="card-body">
+            <h2 class="h5 card-title">{{ cat.name }}</h2>
+            <p class="card-text text-secondary">{{ cat.desc }}</p>
+            {% if cat.slug == 'indie' %}
+            <p class="small text-secondary mb-3">У цій категорії зібрані інді ігри: короткі пригоди, авторські ідеї та незвичні механіки.</p>
+            {% endif %}
+            <a href="{{ url_for('category', category_slug=cat.slug) }}" class="btn btn-outline-dark btn-sm">Переглянути</a>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+    <div id="emptyCategories" class="section-surface rounded-4 p-4 text-center mt-4 d-none">
+      Такої категорії поки немає. Спробуй інший запит.
+    </div>
+  </div>
+</section>
+{% endblock %}
